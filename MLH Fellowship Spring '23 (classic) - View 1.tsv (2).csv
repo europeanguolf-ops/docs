@@ -1,0 +1,17 @@
+Title	URL	Assignees	Status	Labels
+### Contributing			Resources	
+### Quick reference			Resources	
+### Markdown resources			Resources	
+#### Weeks 1-3: Onboarding and ramp up			Weeks 1-3	
+GitHub Audit Log Doc Missing `org.restore_member`	https://github.com/github/docs/issues/22810		Done	content, help wanted, organizations
+Add new procedural article "Filtering the assignment overview" for GitHub Classroom docs	https://github.com/github/docs/issues/24637		Done	content, MLH fellowship
+Add new conceptual article 'About assignments' for GitHub Classroom docs	https://github.com/github/docs/issues/6326		Done	content, MLH fellowship, triage
+Clarify information on excluding results from searches	https://github.com/github/docs/issues/23461		Done	content, MLH fellowship
+Add new conceptual article 'About GitHub Classroom'	https://github.com/github/docs/issues/6289		Done	content, MLH fellowship, triage
+[Improvement]: Use consistent styling for placeholder and variable text	https://github.com/github/docs/issues/22087		Done	MLH fellowship
+CODEOWNERS file syntax documentation does not make it explicitly clear that a pattern can only be used once	https://github.com/github/docs/issues/17058		Done	code owners, content, MLH fellowship, repositories
+MLH Fellow content update (images)	https://github.com/github/docs/issues/23967		Done	content, MLH fellowship
+Link to GitHub Classroom content in other docs articles	https://github.com/github/docs/issues/6738		Done	content, MLH fellowship, pumpkin-spice
+Side-effect of changing username on codeowners is not declared	https://github.com/github/docs/issues/17099		Done	account-and-profile, code owners, content, MLH fellowship
+Workflow job execution doc should clarify that 'env' context is not available in job 'if' conditional	https://github.com/github/docs/issues/21927		Done	actions, content, MLH fellowship
+Parameters missing from GitHub App Manifests	https://github.com/github/docs/issues/22315		Done	content, developers, MLH fellowship

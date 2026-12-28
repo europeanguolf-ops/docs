@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGFI - European Gulf Finance & Investment | P5</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    @import none;
+    
+    :root {
+        --gold: #D4AF37;
+        --gold-light: #F0D070;
+        --gold-dark: #B8952A;
+        --blue-dark: #0A192F;
+        --blue-mid: #112240;
+        --blue-light: #1E3A5F;
+        --text-primary: #E6F1FF;
+        --text-secondary: #8892B0;
+        --green: #10B981;
+        --red: #EF4444;
+    }
+
+    * {
+        font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0A192F 0%, #0D1B2A 50%, #1B263B 100%);
+        color: var(--text-primary);
+        min-height: 100vh;
+    }
+
+    .glass {
+        background: rgba(17, 34, 64, 0.4);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(212, 175, 55, 0.15);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-gold {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(17, 34, 64, 0.4) 100%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .gold-gradient {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btn-gold {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+        color: var(--blue-dark);
+        transition: all 0.3s ease;
+    }
+
+    .btn-gold:hover {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-glass {
+        background: rgba(30, 58, 95, 0.3);
+        border: 1px solid rgba(212, 175, 55, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .btn-glass:hover {
+        background: rgba(212, 175, 55, 0.1);
+        border-color: rgba(212, 175, 55, 0.5);
+        transform: translateY(-2px);
+    }
+
+    .ticker-scroll {
+        animation: scroll 30s linear infinite;
+    }
+
+    @keyframes scroll {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+
+    .tab-active {
+        color: var(--gold);
+        border-bottom: 2px solid var(--gold);
+    }
+
+    .tab:hover {
+        color: var(--gold-light);
+    }
+
+    .hover-scale {
+        transition: transform 0.3s ease;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.02);
+    }
+
+    .client-badge {
+        background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+        color: var(--blue-dark);
+        font-weight: 700;
+    }
+
+    table tr {
+        border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    table tr:hover {
+        background: rgba(212, 175, 55, 0.05);
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--blue-dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--gold-dark);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--gold);
+    }
+
+    @media (max-width: 768px) {
+        .ticker-scroll {
+            animation: scroll 20s linear infinite;
+        }
+    }
+
+    /* Responsive and accessibility safeguards */
+    html { overflow-x: hidden; }
+    body { overflow-x: hidden; }
+    img, canvas, svg { max-width: 100%; }
+    button, a { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible {
+        outline: 2px solid #93C5FD;
+        outline-offset: 3px;
+    }
+    .ticker-scroll { will-change: transform; }
+    @media (max-width: 640px) {
+        .ticker-scroll { animation-duration: 35s; }
+        table { min-width: 520px; }
+        .glass, .glass-gold { overflow-wrap: anywhere; }
+        h1, h2, h3, h4 { overflow-wrap: anywhere; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+
+    /* EGFI finance request interfaces — blue glass, preview only */
+    .finance-shell { background: linear-gradient(145deg, rgba(10,35,72,.88), rgba(7,20,43,.94)); border:1px solid rgba(96,165,250,.24); box-shadow:0 20px 60px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.05); }
+    .finance-tab { border:1px solid rgba(125,180,255,.18); background:rgba(30,64,110,.25); color:#cbdcf5; transition:.2s; }
+    .finance-tab[aria-selected="true"] { background:linear-gradient(135deg,rgba(37,99,235,.42),rgba(14,165,233,.18)); border-color:rgba(96,165,250,.65); color:#fff; box-shadow:0 0 22px rgba(59,130,246,.13); }
+    .finance-field { width:100%; min-height:46px; border-radius:12px; border:1px solid rgba(125,180,255,.24); background:rgba(3,14,32,.58); color:#eff6ff; padding:11px 13px; outline:none; }
+    .finance-field:focus { border-color:#60a5fa; box-shadow:0 0 0 3px rgba(59,130,246,.16); }
+    .finance-field::placeholder { color:#8298b8; }
+    .finance-label { display:block; color:#c7d8f1; font-size:13px; margin-bottom:7px; }
+    .finance-primary { background:linear-gradient(110deg,#2563eb,#0284c7); color:white; box-shadow:0 8px 24px rgba(37,99,235,.2); }
+    .finance-primary:hover { filter:brightness(1.12); }
+    .finance-panel[hidden] { display:none !important; }
+    .finance-note { border:1px solid rgba(96,165,250,.22); background:rgba(30,64,110,.2); }
+    @media(max-width:640px){ .finance-tab { min-width:calc(50% - 6px); } }
+
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="glass sticky top-0 z-50 border-b border-opacity-20">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <!-- Left: User & Notifications -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center font-bold text-blue-950">
+                        م
+                    </div>
+                    <div class="hidden md:block">
+                        <p class="text-sm font-semibold">مرحباً، محمد</p>
+                        <p class="text-xs text-gray-400">حساب مميز</p>
+                    </div>
+                </div>
+                <button class="relative p-2 rounded-lg hover:bg-white/5 transition">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+
+            <!-- Center: Navigation Tabs -->
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#" class="tab tab-active py-5 font-semibold transition">الرئيسية</a>
+                <a href="#" class="tab py-5 font-medium transition">الأسواق</a>
+                <a href="#" class="tab py-5 font-medium transition">المحفظة</a>
+                <a href="#" class="tab py-5 font-medium transition">الأكاديمية</a>
+                <a href="#" class="tab py-5 font-medium transition">الاستثمارات</a>
+                <a href="#" class="tab py-5 font-medium transition">الدعم الفني</a>
+            </nav>
+
+            <!-- Right: Logo -->
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <h1 class="text-xl md:text-2xl font-bold gold-gradient">EGFI</h1>
+                    <p class="text-xs text-gray-400 hidden md:block">European Gulf Finance & Investment</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center">
+                    <i class="fas fa-chart-line text-2xl text-blue-950"></i>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <button id="mobileMenuBtn" type="button" class="lg:hidden p-2" aria-label="فتح قائمة التنقل" aria-controls="mobileMenu" aria-expanded="false">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav -->
+        <div id="mobileMenu" class="hidden lg:hidden pb-4">
+            <nav class="flex flex-col gap-2">
+                <a href="#" class="py-2 px-4 rounded-lg bg-yellow-600/20 text-yellow-400">الرئيسية</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الأسواق</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">المحفظة</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الأكاديمية</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الاستثمارات</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الدعم الفني</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- Safety status: this standalone file is not connected to a live wallet or market feed. -->
+<div role="status" aria-live="polite" class="container mx-auto px-4 pt-4">
+    <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        <strong>تنبيه:</strong>
+        هذه واجهة عرض غير متصلة بمحفظة مالية. بيانات السوق الحالية توضيحية وليست مباشرة.
+        الأرصدة والأسعار والتوصيات الظاهرة لا تُعد إثباتاً لأموال أو نتائج فعلية،
+        ولا تنفّذ هذه الصفحة أي عمليات مالية.
+    </div>
+</div>
+
+<!-- Market data status: live feed is intentionally disabled until a trusted backend is configured. -->
+<div class="container mx-auto px-4 pt-3">
+    <div id="marketDataStatus" role="status" aria-live="polite"
+         class="rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-100">
+        <span class="font-semibold">حالة الأسواق:</span>
+        بيانات توضيحية ثابتة — لا يوجد اتصال مباشر بمصدر أسعار.
+        <span id="marketLastUpdated" class="text-sky-200">لم يتم استلام تحديث مباشر.</span>
+    </div>
+</div>
+
+<!-- Ticker Bar -->
+<div class="glass overflow-hidden border-y border-opacity-10">
+    <div class="ticker-scroll flex items-center gap-12 py-3 px-4 whitespace-nowrap">
+        <div class="flex items-center gap-2" data-market-symbol="SPX">
+            <span class="font-semibold">S&P 500</span>
+            <span class="text-gray-400">4,783.45</span>
+            <span class="text-green-500 text-sm">+1.23%</span>
+        </div>
+        <div class="flex items-center gap-2" data-market-symbol="IXIC">
+            <span class="font-semibold">Nasdaq</span>
+            <span class="text-gray-400">16,906.80</span>
+            <span class="text-green-500 text-sm">+1.85%</span>
+        </div>
+        <div class="flex items-center gap-2" data-market-symbol="DAX">
+            <span class="font-semibold">DAX</span>
+            <span class="text-gray-400">16,775.20</span>
+            <span class="text-red-500 text-sm">-0.45%</span>
+        </div>
+        <div class="flex items-center gap-2" data-market-symbol="N225">
+            <span class="font-semibold">Nikkei</span>
+            <span class="text-gray-400">33,450.60</span>
+            <span class="text-green-500 text-sm">+0.92%</span>
+        </div>
+        <div class="flex items-center gap-2" data-market-symbol="UKX">
+            <span class="font-semibold">FTSE 100</span>
+            <span class="text-gray-400">7,674.90</span>
+            <span class="text-red-500 text-sm">-0.22%</span>
+        </div>
+        <div class="flex items-center gap-2" data-market-symbol="CAC">
+            <span class="font-semibold">CAC 40</span>
+            <span class="text-gray-400">7,425.30</span>
+            <span class="text-green-500 text-sm">+0.67%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<section class="container mx-auto px-4 py-6 md:py-8">
+    <div class="text-center mb-6">
+        <h2 class="text-2xl md:text-4xl font-bold mb-2">إدارة أصولك الرقمية بكل أمان واحترافية</h2>
+        <p class="text-gray-400 text-sm md:text-base">منصة استثمارية متطورة تجمع بين التكنولوجيا والخبرة المالية</p>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="glass-gold rounded-2xl p-6 md:p-8 mb-6 hover-scale">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div class="md:col-span-2">
+                <p class="text-gray-300 text-sm mb-2">إجمالي الرصيد <span class="text-amber-300 text-xs">(قيمة عرض غير متصلة بمصدر مالي)</span></p>
+                <div class="flex items-baseline gap-4 flex-wrap">
+                    <h3 class="text-4xl md:text-5xl font-bold gold-gradient">$1,100,000.00</h3>
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 bg-green-500/20 text-green-400 px-3 py-1 rounded-full">
+                            <i class="fas fa-arrow-up text-xs"></i>
+                            <span class="font-semibold">+2.45%</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-xs mt-3">
+                    <i class="fas fa-clock ml-1"></i>
+                    آخر تحديث: منذ 2 دقيقة
+                </p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-2 gap-3">
+                <button class="btn-gold py-3 rounded-xl font-semibold flex items-center justify-center gap-2" type="button" data-finance-open="deposit" title="فتح واجهة الإيداع">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>إيداع</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2" type="button" data-finance-open="withdraw" title="فتح واجهة السحب">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>سحب</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2" type="button" data-finance-open="internal" title="فتح واجهة التحويل">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>تحويل</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2 opacity-50 cursor-not-allowed opacity-50 cursor-not-allowed" disabled aria-disabled="true" title="غير متاح: الصفحة غير متصلة بنظام مالي">
+                    <i class="fas fa-history"></i>
+                    <span>السجل</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- EGFI Deposit / Withdrawal / Transfer request center. UI preview only; no financial action is executed. -->
+<section id="financeCenter" class="container mx-auto px-4 pb-10 scroll-mt-24">
+  <div class="finance-shell rounded-3xl p-4 md:p-7">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6">
+      <div>
+        <p class="text-sky-300 text-xs tracking-widest mb-2">EGFI • FINANCIAL SERVICES</p>
+        <h2 class="text-2xl md:text-3xl font-bold text-white">مركز العمليات المالية</h2>
+        <p class="text-slate-300 text-sm mt-2">أنشئ طلباً وراجع تفاصيله قبل إرساله إلى النظام المالي.</p>
+      </div>
+      <span class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs text-sky-100 bg-sky-500/10 border border-sky-400/20"><i class="fas fa-shield-halved"></i> واجهة تجريبية غير متصلة</span>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="نوع العملية">
+      <button class="finance-tab rounded-xl px-4 py-3 text-sm font-semibold" type="button" role="tab" data-finance-tab="deposit" aria-selected="true"><i class="fas fa-circle-plus ml-2"></i>إيداع</button>
+      <button class="finance-tab rounded-xl px-4 py-3 text-sm font-semibold" type="button" role="tab" data-finance-tab="withdraw" aria-selected="false"><i class="fas fa-money-bill-transfer ml-2"></i>سحب</button>
+      <button class="finance-tab rounded-xl px-4 py-3 text-sm font-semibold" type="button" role="tab" data-finance-tab="internal" aria-selected="false"><i class="fas fa-right-left ml-2"></i>تحويل داخلي</button>
+      <button class="finance-tab rounded-xl px-4 py-3 text-sm font-semibold" type="button" role="tab" data-finance-tab="external" aria-selected="false"><i class="fas fa-envelope ml-2"></i>تحويل خارجي بالبريد</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2">
+        <form class="finance-panel space-y-5" data-finance-panel="deposit" data-finance-form="deposit">
+          <div><h3 class="text-xl font-bold text-white">طلب إيداع</h3><p class="text-slate-400 text-sm mt-1">اختر الحساب وطريقة الإيداع وأدخل المبلغ.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label><span class="finance-label">إيداع إلى الحساب</span><select class="finance-field" name="account" required><option value="">اختر الحساب</option><option>الحساب الرئيسي</option><option>حساب التداول</option><option>الحساب الممول</option></select></label>
+            <label><span class="finance-label">طريقة الإيداع</span><select class="finance-field" name="method" required><option value="">اختر الطريقة</option><option>تحويل بنكي</option><option>بطاقة مصرفية</option><option>مزود دفع معتمد</option></select></label>
+            <label><span class="finance-label">المبلغ</span><input class="finance-field" name="amount" type="number" min="1" step="0.01" placeholder="0.00" required></label>
+            <label><span class="finance-label">العملة</span><select class="finance-field" name="currency"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+          </div>
+          <label class="block"><span class="finance-label">مرجع العملية / ملاحظة (اختياري)</span><input class="finance-field" name="reference" maxlength="100" placeholder="رقم مرجعي أو ملاحظة مختصرة"></label>
+          <button class="finance-primary rounded-xl px-6 py-3 font-bold" type="submit">مراجعة طلب الإيداع <i class="fas fa-arrow-left mr-2"></i></button>
+        </form>
+
+        <form class="finance-panel space-y-5" data-finance-panel="withdraw" data-finance-form="withdraw" hidden>
+          <div><h3 class="text-xl font-bold text-white">طلب سحب</h3><p class="text-slate-400 text-sm mt-1">حدد الحساب المستقطع منه ووسيلة استلام الأموال.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label><span class="finance-label">السحب من الحساب</span><select class="finance-field" name="account" required><option value="">اختر الحساب</option><option>الحساب الرئيسي</option><option>حساب التداول</option><option>الحساب الممول</option></select></label>
+            <label><span class="finance-label">وسيلة استلام الأموال</span><select class="finance-field" name="method" required><option value="">اختر الوسيلة</option><option>حساب بنكي مسجل</option><option>وسيلة دفع موثقة</option></select></label>
+            <label><span class="finance-label">المبلغ المطلوب</span><input class="finance-field" name="amount" type="number" min="1" step="0.01" placeholder="0.00" required></label>
+            <label><span class="finance-label">العملة</span><select class="finance-field" name="currency"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+          </div>
+          <label class="block"><span class="finance-label">مرجع وسيلة الاستلام المسجلة</span><input class="finance-field" name="reference" maxlength="120" placeholder="اسم المستفيد أو آخر 4 أرقام من الحساب" required></label>
+          <p class="text-xs text-slate-400">لن نطلب منك إدخال كلمة مرور البنك أو رقم البطاقة الكامل أو رمز التحقق.</p>
+          <button class="finance-primary rounded-xl px-6 py-3 font-bold" type="submit">مراجعة طلب السحب <i class="fas fa-arrow-left mr-2"></i></button>
+        </form>
+
+        <form class="finance-panel space-y-5" data-finance-panel="internal" data-finance-form="internal" hidden>
+          <div><h3 class="text-xl font-bold text-white">تحويل داخلي</h3><p class="text-slate-400 text-sm mt-1">نقل بين حساباتك ضمن EGFI، دون بيانات مستفيد خارجي.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label><span class="finance-label">من حساب</span><select class="finance-field" name="from" required><option value="">اختر الحساب المصدر</option><option>الحساب الرئيسي</option><option>حساب التداول</option><option>الحساب الممول</option></select></label>
+            <label><span class="finance-label">إلى حساب</span><select class="finance-field" name="to" required><option value="">اختر الحساب المستلم</option><option>الحساب الرئيسي</option><option>حساب التداول</option><option>الحساب الممول</option></select></label>
+            <label><span class="finance-label">المبلغ</span><input class="finance-field" name="amount" type="number" min="1" step="0.01" placeholder="0.00" required></label>
+            <label><span class="finance-label">العملة</span><select class="finance-field" name="currency"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+          </div>
+          <label class="block"><span class="finance-label">وصف التحويل (اختياري)</span><input class="finance-field" name="reference" maxlength="100" placeholder="مثال: نقل إلى حساب التداول"></label>
+          <button class="finance-primary rounded-xl px-6 py-3 font-bold" type="submit">مراجعة التحويل الداخلي <i class="fas fa-arrow-left mr-2"></i></button>
+        </form>
+
+        <form class="finance-panel space-y-5" data-finance-panel="external" data-finance-form="external" hidden>
+          <div><h3 class="text-xl font-bold text-white">تحويل خارجي بالبريد الإلكتروني</h3><p class="text-slate-400 text-sm mt-1">أرسل طلب تحويل إلى مستفيد باستخدام بريده الإلكتروني المسجل.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label><span class="finance-label">الحساب المصدر</span><select class="finance-field" name="account" required><option value="">اختر الحساب</option><option>الحساب الرئيسي</option><option>حساب التداول</option></select></label>
+            <label><span class="finance-label">البريد الإلكتروني للمستفيد</span><input class="finance-field" name="email" type="email" autocomplete="email" maxlength="254" placeholder="recipient@example.com" required></label>
+            <label><span class="finance-label">اسم المستفيد</span><input class="finance-field" name="recipient" maxlength="100" placeholder="الاسم كما يظهر في الحساب" required></label>
+            <label><span class="finance-label">المبلغ</span><input class="finance-field" name="amount" type="number" min="1" step="0.01" placeholder="0.00" required></label>
+            <label><span class="finance-label">العملة</span><select class="finance-field" name="currency"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+            <label><span class="finance-label">سبب التحويل</span><select class="finance-field" name="reason"><option>تحويل شخصي</option><option>دفعة مقابل خدمة</option><option>أخرى</option></select></label>
+          </div>
+          <label class="block"><span class="finance-label">ملاحظة للمستفيد (اختياري)</span><input class="finance-field" name="reference" maxlength="140" placeholder="أضف وصفاً مختصراً"></label>
+          <label class="flex items-start gap-3 text-sm text-slate-300"><input type="checkbox" name="confirmEmail" required class="mt-1 accent-blue-500"><span>أؤكد أنني راجعت البريد الإلكتروني واسم المستفيد قبل متابعة الطلب.</span></label>
+          <button class="finance-primary rounded-xl px-6 py-3 font-bold" type="submit">مراجعة التحويل الخارجي <i class="fas fa-arrow-left mr-2"></i></button>
+        </form>
+        <div class="finance-note rounded-2xl p-4 mb-5 text-sm text-sky-100" role="note"><strong>وضع الحماية:</strong> هذه المرحلة لمراجعة تفاصيل الطلب فقط. لا يتم إرسال الأموال أو خصم الرصيد أو إضافة أموال إلى المحفظة من هذه الصفحة.</div>
+  <div id="financeReview" class="finance-note rounded-2xl p-4 mt-5" role="status" aria-live="polite" hidden>
+          <div class="flex items-center justify-between gap-3 mb-3"><h4 class="font-bold text-white">مراجعة تفاصيل الطلب</h4><span class="text-xs text-sky-200">معاينة فقط</span></div>
+          <dl id="financeReviewDetails" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></dl>
+          <p class="text-amber-200 text-xs mt-4">هذه معاينة محلية فقط. لم يتم إرسال الطلب أو حجز الأموال أو تغيير أي رصيد.</p>
+          <button id="financeReviewClose" type="button" class="mt-3 text-sky-200 text-sm underline">إغلاق المعاينة</button>
+        </div>
+      </div>
+      <aside class="space-y-4">
+        <div class="rounded-2xl p-5 bg-slate-950/35 border border-sky-400/15">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center mb-3"><i class="fas fa-lock text-lg"></i></div>
+          <h4 class="font-bold text-white mb-2">حماية العمليات</h4>
+          <p class="text-sm text-slate-300 leading-6">تظهر التفاصيل للمراجعة قبل أي تنفيذ. يلزم ربط هذه الواجهات بخادم موثوق وتحقق هوية وصلاحيات وسجل تدقيق قبل تفعيل المعاملات.</p>
+        </div>
+        <div class="rounded-2xl p-5 bg-slate-950/35 border border-sky-400/15">
+          <h4 class="font-bold text-white mb-3">قبل إرسال أي طلب</h4>
+          <ul class="text-sm text-slate-300 space-y-3"><li><i class="fas fa-check text-sky-300 ml-2"></i>تأكد من الحساب والمبلغ والعملة.</li><li><i class="fas fa-check text-sky-300 ml-2"></i>راجع بيانات المستفيد بعناية.</li><li><i class="fas fa-check text-sky-300 ml-2"></i>تحقق من الرسوم والمدة قبل التأكيد النهائي.</li></ul>
+        </div>
+        <div class="rounded-2xl p-4 border border-amber-400/20 bg-amber-500/5 text-xs text-amber-100 leading-5"><i class="fas fa-triangle-exclamation ml-1"></i> لا توجد حالياً بوابة دفع أو خدمة تحويل متصلة بهذه الصفحة.</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Main Body - 3 Column Grid -->
+<section class="container mx-auto px-4 pb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Right Column 25% -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Free Recommendation Card -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">التوصية المجانية</h4>
+                    <span class="text-xs bg-yellow-600/20 text-yellow-400 px-3 py-1 rounded-full">يومياً</span>
+                </div>
+                <div class="glass-gold rounded-xl p-4 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <p class="text-sm text-gray-300">BTC/USDT</p>
+                            <p class="font-bold text-xl">شراء قوي</p>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-gray-400">نسبة الثقة</p>
+                            <p class="font-bold text-2xl gold-gradient">98.7%</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <i class="fas fa-arrow-trend-up text-green-400"></i>
+                        <span>الهدف: $68,500</span>
+                    </div>
+                </div>
+                <button class="w-full btn-glass py-2 rounded-lg text-sm font-semibold">
+                    عرض التفاصيل <i class="fas fa-arrow-left text-xs mr-1"></i>
+                </button>
+            </div>
+
+            <!-- Yesterday Performance -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">أداء توصيات أمس</h4>
+                <div class="text-center">
+                    <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-chart-line text-3xl text-green-400"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-green-400 mb-1">+4.92%</p>
+                    <p class="text-sm text-gray-400">متوسط العائد المحقق</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/10 space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">التوصيات الناجحة</span>
+                        <span class="font-semibold">8/10</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">أعلى عائد</span>
+                        <span class="font-semibold text-green-400">+12.4%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breaking News -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-newspaper text-yellow-400"></i>
+                    <h4 class="font-bold text-lg">أخبار عاجلة</h4>
+                </div>
+                <div class="space-y-4">
+                    <div class="border-r-2 border-yellow-600 pr-3">
+                        <p class="text-sm font-semibold mb-1">البيتكوين يتجاوز 67,000 دولار</p>
+                        <p class="text-xs text-gray-400">منذ 15 دقيقة</p>
+                    </div>
+                    <div class="border-r-2 border-blue-500 pr-3">
+                        <p class="text-sm font-semibold mb-1">Fed يثبت أسعار الفائدة</p>
+                        <p class="text-xs text-gray-400">منذ ساعة</p>
+                    </div>
+                    <div class="border-r-2 border-green-500 pr-3">
+                        <p class="text-sm font-semibold mb-1">تسارع نمو سوق العملات الرقمية</p>
+                        <p class="text-xs text-gray-400">منذ 3 ساعات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Column 50% -->
+        <div class="lg:col-span-6 space-y-6">
+            <!-- Client Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Client 2 -->
+                <div class="glass rounded-2xl p-5 hover-scale">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Client 2</h4>
+                        <span class="client-badge px-3 py-1 rounded-lg text-xs">نشط</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">الرصيد الحالي</p>
+                            <p class="text-2xl font-bold">$642,890.50</p>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-400">العائد الشهري</span>
+                            <span class="text-green-400 font-semibold">+8.34%</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-gradient-to-l from-yellow-600 to-yellow-400 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client 1 -->
+                <div class="glass rounded-2xl p-5 hover-scale">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Client 1</h4>
+                        <span class="client-badge px-3 py-1 rounded-lg text-xs">نشط</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">الرصيد الحالي</p>
+                            <p class="text-2xl font-bold">$457,109.50</p>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-400">العائد الشهري</span>
+                            <span class="text-green-400 font-semibold">+6.12%</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-gradient-to-l from-yellow-600 to-yellow-400 h-2 rounded-full" style="width: 62%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Chart -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">أداء المحفظة - آخر 30 يوم</h4>
+                    <div class="flex gap-2">
+                        <button class="text-xs px-3 py-1 rounded-lg bg-yellow-600/20 text-yellow-400 opacity-50 cursor-not-allowed" disabled aria-disabled="true" title="غير متاح في نسخة العرض الحالية">30ي</button>
+                        <button class="text-xs px-3 py-1 rounded-lg hover:bg-white/5 opacity-50 cursor-not-allowed" disabled aria-disabled="true" title="غير متاح في نسخة العرض الحالية">90ي</button>
+                        <button class="text-xs px-3 py-1 rounded-lg hover:bg-white/5 opacity-50 cursor-not-allowed" disabled aria-disabled="true" title="غير متاح في نسخة العرض الحالية">سنة</button>
+                    </div>
+                </div>
+                <div class="h-64">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Last Transactions -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">آخر المعاملات</h4>
+                    <button class="text-sm text-yellow-400 hover:text-yellow-300">عرض الكل</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-gray-400 border-b border-white/10">
+                                <th class="text-right py-3 font-medium">النوع</th>
+                                <th class="text-right py-3 font-medium">الأصل</th>
+                                <th class="text-right py-3 font-medium">المبلغ</th>
+                                <th class="text-right py-3 font-medium">الحالة</th>
+                                <th class="text-right py-3 font-medium">التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                            <i class="fas fa-arrow-down text-green-400 text-xs"></i>
+                                        </div>
+                                        <span>شراء</span>
+                                    </div>
+                                </td>
+                                <td>BTC</td>
+                                <td class="font-semibold">$25,400.00</td>
+                                <td><span class="text-green-400 bg-green-500/20 px-2 py-1 rounded text-xs">مكتمل</span></td>
+                                <td class="text-gray-400">اليوم 14:23</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center">
+                                            <i class="fas fa-arrow-up text-red-400 text-xs"></i>
+                                        </div>
+                                        <span>بيع</span>
+                                    </div>
+                                </td>
+                                <td>ETH</td>
+                                <td class="font-semibold">$12,850.00</td>
+                                <td><span class="text-green-400 bg-green-500/20 px-2 py-1 rounded text-xs">مكتمل</span></td>
+                                <td class="text-gray-400">أمس 09:15</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                            <i class="fas fa-exchange-alt text-blue-400 text-xs"></i>
+                                        </div>
+                                        <span>تحويل</span>
+                                    </div>
+                                </td>
+                                <td>USDT</td>
+                                <td class="font-semibold">$5,000.00</td>
+                                <td><span class="text-yellow-400 bg-yellow-500/20 px-2 py-1 rounded text-xs">قيد المعالجة</span></td>
+                                <td class="text-gray-400">أمس 16:40</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Column 25% -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Digital Assets Chart -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">الأصول الرقمية</h4>
+                <div class="h-48 mb-4">
+                    <canvas id="assetsChart"></canvas>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                            <span class="text-sm">BTC</span>
+                        </div>
+                        <span class="font-semibold">40%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                            <span class="text-sm">ETH</span>
+                        </div>
+                        <span class="font-semibold">30%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-sm">USDT</span>
+                        </div>
+                        <span class="font-semibold">20%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <span class="text-sm">BNB</span>
+                        </div>
+                        <span class="font-semibold">10%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Markets -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">أهم الأسواق العالمية</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇺🇸</span>
+                            <div>
+                                <p class="font-semibold text-sm">وول ستريت</p>
+                                <p class="text-xs text-green-400">+1.23%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇬🇧</span>
+                            <div>
+                                <p class="font-semibold text-sm">لندن</p>
+                                <p class="text-xs text-red-400">-0.22%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇩🇪</span>
+                            <div>
+                                <p class="font-semibold text-sm">فرانكفورت</p>
+                                <p class="text-xs text-red-400">-0.45%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇯🇵</span>
+                            <div>
+                                <p class="font-semibold text-sm">طوكيو</p>
+                                <p class="text-xs text-green-400">+0.92%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Invest Banner -->
+            <div class="glass-gold rounded-2xl p-6 hover-scale cursor-pointer">
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center">
+                        <i class="fas fa-rocket text-3xl text-blue-950"></i>
+                    </div>
+                    <h4 class="font-bold text-xl mb-2 gold-gradient">استثمر بذكاء مع EGFI</h4>
+                    <p class="text-sm text-gray-300 mb-4">احصل على توصيات مدعومة بالذكاء الاصطناعي وأرباح ثابتة</p>
+                    <button class="btn-gold w-full py-3 rounded-xl font-semibold opacity-50 cursor-not-allowed" disabled aria-disabled="true" title="غير متاح في نسخة العرض الحالية">
+                        ابدأ الآن
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="glass border-t border-opacity-10 mt-12">
+    <div class="container mx-auto px-4 py-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-sm text-gray-400">© 2024 EGFI - European Gulf Finance & Investment. جميع الحقوق محفوظة</p>
+            <div class="flex gap-4">
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile Menu Toggle (guarded for partial-page / embedded use)
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function() {
+            const isOpening = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', String(isOpening));
+            mobileMenuBtn.setAttribute('aria-label', isOpening ? 'إغلاق قائمة التنقل' : 'فتح قائمة التنقل');
+        });
+    }
+
+    // Chart.js Global Config
+    if (typeof window.Chart === 'undefined') {
+        document.querySelectorAll('#portfolioChart, #assetsChart').forEach(canvas => {
+            const fallback = document.createElement('p');
+            fallback.className = 'text-sm text-amber-200 text-center py-8';
+            fallback.textContent = 'تعذر تحميل الرسوم البيانية. تحقق من الاتصال ثم أعد تحميل الصفحة.';
+            canvas.replaceWith(fallback);
+        });
+    } else {
+    Chart.defaults.color = '#8892B0';
+    Chart.defaults.borderColor = 'rgba(212, 175, 55, 0.1)';
+    Chart.defaults.font.family = 'Tajawal';
+
+    // Portfolio Line Chart
+    const portfolioCanvas = document.getElementById('portfolioChart');
+    if (portfolioCanvas) {
+    const portfolioCtx = portfolioCanvas.getContext('2d');
+    const portfolioChart = new Chart(portfolioCtx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 30}, (_, i) => `${i + 1}`),
+            datasets: [{
+                label: 'قيمة المحفظة',
+                data: [950000, 965000, 980000, 975000, 990000, 1010000, 1005000, 1020000, 1035000, 1028000, 1040000, 1055000, 1048000, 1065000, 1072000, 1060000, 1075000, 1085000, 1078000, 1090000, 1100000, 1095000, 1105000, 1115000, 1108000, 1112000, 1100000, 1095000, 1100000, 1100000],
+                borderColor: '#D4AF37',
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: '#D4AF37',
+                pointHoverBorderColor: '#fff',
+                pointHoverBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 34, 64, 0.95)',
+                    titleColor: '#D4AF37',
+                    bodyColor: '#E6F1FF',
+                    borderColor: 'rgba(212, 175, 55, 0.3)',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.parsed.y.toLocaleString('en-US');
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        maxTicksLimit: 8
+                    }
+                },
+                y: {
+                    grid: {
+                        color: 'rgba(212, 175, 55, 0.1)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + (value / 1000) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    } // End portfolio canvas guard
+
+    // Digital Assets Donut Chart
+    const assetsCanvas = document.getElementById('assetsChart');
+    if (assetsCanvas) {
+    const assetsCtx = assetsCanvas.getContext('2d');
+    const assetsChart = new Chart(assetsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['BTC', 'ETH', 'USDT', 'BNB'],
+            datasets: [{
+                data: [40, 30, 20, 10],
+                backgroundColor: [
+                    '#F7931A',
+                    '#627EEA',
+                    '#26A17B',
+                    '#F3BA2F'
+                ],
+                borderColor: '#0A192F',
+                borderWidth: 3,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 34, 64, 0.95)',
+                    titleColor: '#D4AF37',
+                    bodyColor: '#E6F1FF',
+                    borderColor: 'rgba(212, 175, 55, 0.3)',
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    } // End assets canvas guard
+    } // End Chart.js availability guard
+
+    // Add hover effects to tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab-active'));
+            this.classList.add('tab-active');
+        });
+    });
+
+
+    /*
+     * EGFI market-data adapter (fail-closed).
+     * Backend contract required before activation:
+     * GET /api/market-quotes
+     * {
+     *   "asOf": "ISO-8601 timestamp",
+     *   "quotes": [
+     *     {"symbol":"SPX","price":4783.45,"changePercent":1.23},
+     *     {"symbol":"IXIC","price":16906.80,"changePercent":1.85},
+     *     {"symbol":"DAX","price":16775.60,"changePercent":-0.45},
+     *     {"symbol":"N225","price":33450.60,"changePercent":0.92},
+     *     {"symbol":"UKX","price":7674.90,"changePercent":-0.22},
+     *     {"symbol":"CAC","price":7425.30,"changePercent":0.67}
+     *   ]
+     * }
+     *
+     * Configure MARKET_API_URL only after a trusted HTTPS backend exists.
+     * This adapter updates ticker elements only; it has no access to wallet balances.
+     */
+    const EGFI_MARKET_CONFIG = Object.freeze({
+        MARKET_API_URL: null,
+        REFRESH_INTERVAL_MS: 60000,
+        REQUEST_TIMEOUT_MS: 8000,
+        MAX_QUOTE_AGE_MS: 5 * 60 * 1000
+    });
+
+    const EGFI_MARKET_SYMBOLS = Object.freeze(['SPX', 'IXIC', 'DAX', 'N225', 'UKX', 'CAC']);
+
+    function setMarketStatus(message, isError = false) {
+        const status = document.getElementById('marketDataStatus');
+        if (!status) return;
+        status.classList.toggle('border-amber-400/40', isError);
+        status.classList.toggle('bg-amber-500/10', isError);
+        status.classList.toggle('text-amber-100', isError);
+        status.textContent = message;
+    }
+
+    function formatMarketNumber(value) {
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value);
+    }
+
+    function renderMarketQuotes(payload) {
+        if (!payload || !Array.isArray(payload.quotes) || typeof payload.asOf !== 'string') {
+            throw new Error('Invalid market-data response structure');
+        }
+
+        const asOf = Date.parse(payload.asOf);
+        if (!Number.isFinite(asOf) || asOf > Date.now() + 60000 ||
+            Date.now() - asOf > EGFI_MARKET_CONFIG.MAX_QUOTE_AGE_MS) {
+            throw new Error('Market data timestamp is invalid or stale');
+        }
+
+        const bySymbol = new Map();
+        for (const quote of payload.quotes) {
+            if (!quote || typeof quote.symbol !== 'string' ||
+                !EGFI_MARKET_SYMBOLS.includes(quote.symbol) ||
+                !Number.isFinite(quote.price) || quote.price <= 0 ||
+                !Number.isFinite(quote.changePercent) ||
+                Math.abs(quote.changePercent) > 1000 ||
+                bySymbol.has(quote.symbol)) {
+                throw new Error('Invalid or duplicate market quote');
+            }
+            bySymbol.set(quote.symbol, quote);
+        }
+
+        if (bySymbol.size !== EGFI_MARKET_SYMBOLS.length) {
+            throw new Error('Market response is missing one or more symbols');
+        }
+
+        for (const symbol of EGFI_MARKET_SYMBOLS) {
+            const item = document.querySelector(`[data-market-symbol="${symbol}"]`);
+            const quote = bySymbol.get(symbol);
+            if (!item || !quote) continue;
+            const spans = item.querySelectorAll('span');
+            if (spans.length < 3) continue;
+
+            spans[1].textContent = formatMarketNumber(quote.price);
+            const change = quote.changePercent;
+            spans[2].textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+            spans[2].classList.toggle('text-green-500', change >= 0);
+            spans[2].classList.toggle('text-red-500', change < 0);
+        }
+
+        const stamp = new Date(asOf).toLocaleString('ar');
+        setMarketStatus(`حالة الأسواق: متصل — آخر تحديث: ${stamp}`);
+    }
+
+    async function refreshMarketQuotes() {
+        const endpoint = EGFI_MARKET_CONFIG.MARKET_API_URL;
+        if (!endpoint) {
+            setMarketStatus('حالة الأسواق: غير متصل — بيانات العرض ثابتة وليست أسعاراً مباشرة.');
+            return;
+        }
+
+        let url;
+        try {
+            url = new URL(endpoint, window.location.href);
+        } catch {
+            setMarketStatus('حالة الأسواق: عنوان مصدر البيانات غير صالح.', true);
+            return;
+        }
+
+        if (url.protocol !== 'https:' || url.origin !== window.location.origin) {
+            setMarketStatus('حالة الأسواق: رُفض المصدر؛ يلزم عنوان HTTPS من نفس نطاق المنصة.', true);
+            return;
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), EGFI_MARKET_CONFIG.REQUEST_TIMEOUT_MS);
+        try {
+            const response = await fetch(url.href, {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'Accept': 'application/json' },
+                signal: controller.signal
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const type = response.headers.get('content-type') || '';
+            if (!type.includes('application/json')) throw new Error('Unexpected content type');
+            const payload = await response.json();
+            renderMarketQuotes(payload);
+        } catch (error) {
+            setMarketStatus('حالة الأسواق: تعذر التحديث؛ تُعرض البيانات الثابتة مع تمييزها كغير مباشرة.', true);
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    // Intentionally does not poll while no trusted backend endpoint is configured.
+    if (EGFI_MARKET_CONFIG.MARKET_API_URL) {
+        refreshMarketQuotes();
+        window.setInterval(refreshMarketQuotes, EGFI_MARKET_CONFIG.REFRESH_INTERVAL_MS);
+    } else {
+        setMarketStatus('حالة الأسواق: غير متصل — بيانات العرض ثابتة وليست أسعاراً مباشرة.');
+    }
+
+</script>
+
+<!-- Removed unused wildcard postMessage bridge; no product-link elements exist in this page. -->
+
+<script>
+(function () {
+  'use strict';
+  const tabs = Array.from(document.querySelectorAll('[data-finance-tab]'));
+  const panels = Array.from(document.querySelectorAll('[data-finance-panel]'));
+  const review = document.getElementById('financeReview');
+  const details = document.getElementById('financeReviewDetails');
+  const labels = {deposit:'إيداع',withdraw:'سحب',internal:'تحويل داخلي',external:'تحويل خارجي بالبريد الإلكتروني'};
+
+  function activateFinanceTab(name) {
+    tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.financeTab === name)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.financePanel !== name; });
+    if (review) review.hidden = true;
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => activateFinanceTab(tab.dataset.financeTab)));
+  document.querySelectorAll('[data-finance-open]').forEach(button => button.addEventListener('click', () => {
+    activateFinanceTab(button.dataset.financeOpen);
+    document.getElementById('financeCenter')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+
+  document.querySelectorAll('[data-finance-form]').forEach(form => {
+    const amountInput = form.querySelector('[name="amount"]');
+    const emailInput = form.querySelector('[name="email"]');
+    const fromInput = form.querySelector('[name="from"]');
+    const toInput = form.querySelector('[name="to"]');
+
+    if (amountInput) {
+      amountInput.addEventListener('input', () => amountInput.setCustomValidity(''));
+    }
+    if (emailInput) {
+      emailInput.addEventListener('blur', () => { emailInput.value = emailInput.value.trim(); });
+      emailInput.addEventListener('input', () => emailInput.setCustomValidity(''));
+    }
+    [fromInput, toInput].filter(Boolean).forEach(el => el.addEventListener('change', () => {
+      fromInput?.setCustomValidity('');
+      toInput?.setCustomValidity('');
+    }));
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const kind = form.dataset.financeForm;
+      const data = new FormData(form);
+      const rawAmount = String(data.get('amount') || '').trim();
+      const amount = Number(rawAmount);
+
+      if (!Number.isFinite(amount) || amount <= 0 || !/^\d+(?:\.\d{1,2})?$/.test(rawAmount)) {
+        amountInput?.setCustomValidity('أدخل مبلغاً موجباً وبحد أقصى منزلتين عشريتين.');
+        amountInput?.reportValidity();
+        return;
+      }
+
+      if (kind === 'internal' && data.get('from') === data.get('to')) {
+        toInput?.setCustomValidity('اختر حساباً مختلفاً عن الحساب المصدر.');
+        toInput?.reportValidity();
+        return;
+      }
+
+      if (kind === 'external') {
+        const email = String(data.get('email') || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          emailInput?.setCustomValidity('تحقق من عنوان البريد الإلكتروني.');
+          emailInput?.reportValidity();
+          return;
+        }
+        data.set('email', email);
+      }
+
+      const rows = [];
+      const add = (label, value) => {
+        if (value !== null && value !== undefined && String(value).trim() !== '') {
+          rows.push([label, String(value)]);
+        }
+      };
+      add('رقم المعاينة', 'EGFI-DRAFT-' + Date.now().toString(36).toUpperCase());
+      add('الحالة', 'مسودة محلية للمراجعة فقط — لم تُرسل');
+      add('نوع العملية', labels[kind]);
+      add('الحساب', data.get('account'));
+      add('من حساب', data.get('from'));
+      add('إلى حساب', data.get('to'));
+      add('المستفيد', data.get('recipient'));
+      add('البريد الإلكتروني', data.get('email'));
+      add('الطريقة', data.get('method'));
+      add('المبلغ', amount.toFixed(2) + ' ' + (data.get('currency') || 'EUR'));
+      add('سبب التحويل', data.get('reason'));
+      add('المرجع / الملاحظة', data.get('reference'));
+
+      details.replaceChildren();
+      rows.forEach(([label, value]) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-xl bg-slate-950/30 p-3';
+        const dt = document.createElement('dt');
+        dt.className = 'text-slate-400 text-xs mb-1';
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.className = 'text-white font-semibold break-all';
+        dd.textContent = value;
+        wrapper.append(dt, dd);
+        details.append(wrapper);
+      });
+
+      review.hidden = false;
+      review.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  });
+
+  document.getElementById('financeReviewClose')?.addEventListener('click', () => {
+    review.hidden = true;
+  });
+})();
+</script>
+
+</body>
+</html>
