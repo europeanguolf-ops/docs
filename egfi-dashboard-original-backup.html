@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGFI - European Gulf Finance & Investment</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    @import none;
+    
+    :root {
+        --gold: #D4AF37;
+        --gold-light: #F0D070;
+        --gold-dark: #B8952A;
+        --blue-dark: #0A192F;
+        --blue-mid: #112240;
+        --blue-light: #1E3A5F;
+        --text-primary: #E6F1FF;
+        --text-secondary: #8892B0;
+        --green: #10B981;
+        --red: #EF4444;
+    }
+
+    * {
+        font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0A192F 0%, #0D1B2A 50%, #1B263B 100%);
+        color: var(--text-primary);
+        min-height: 100vh;
+    }
+
+    .glass {
+        background: rgba(17, 34, 64, 0.4);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(212, 175, 55, 0.15);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-gold {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(17, 34, 64, 0.4) 100%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .gold-gradient {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btn-gold {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+        color: var(--blue-dark);
+        transition: all 0.3s ease;
+    }
+
+    .btn-gold:hover {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-glass {
+        background: rgba(30, 58, 95, 0.3);
+        border: 1px solid rgba(212, 175, 55, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .btn-glass:hover {
+        background: rgba(212, 175, 55, 0.1);
+        border-color: rgba(212, 175, 55, 0.5);
+        transform: translateY(-2px);
+    }
+
+    .ticker-scroll {
+        animation: scroll 30s linear infinite;
+    }
+
+    @keyframes scroll {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+
+    .tab-active {
+        color: var(--gold);
+        border-bottom: 2px solid var(--gold);
+    }
+
+    .tab:hover {
+        color: var(--gold-light);
+    }
+
+    .hover-scale {
+        transition: transform 0.3s ease;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.02);
+    }
+
+    .client-badge {
+        background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+        color: var(--blue-dark);
+        font-weight: 700;
+    }
+
+    table tr {
+        border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    table tr:hover {
+        background: rgba(212, 175, 55, 0.05);
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--blue-dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--gold-dark);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--gold);
+    }
+
+    @media (max-width: 768px) {
+        .ticker-scroll {
+            animation: scroll 20s linear infinite;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="glass sticky top-0 z-50 border-b border-opacity-20">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <!-- Left: User & Notifications -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center font-bold text-blue-950">
+                        م
+                    </div>
+                    <div class="hidden md:block">
+                        <p class="text-sm font-semibold">مرحباً، محمد</p>
+                        <p class="text-xs text-gray-400">حساب مميز</p>
+                    </div>
+                </div>
+                <button class="relative p-2 rounded-lg hover:bg-white/5 transition">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+
+            <!-- Center: Navigation Tabs -->
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#" class="tab tab-active py-5 font-semibold transition">الرئيسية</a>
+                <a href="#" class="tab py-5 font-medium transition">الأسواق</a>
+                <a href="#" class="tab py-5 font-medium transition">المحفظة</a>
+                <a href="#" class="tab py-5 font-medium transition">الأكاديمية</a>
+                <a href="#" class="tab py-5 font-medium transition">الاستثمارات</a>
+                <a href="#" class="tab py-5 font-medium transition">الدعم الفني</a>
+            </nav>
+
+            <!-- Right: Logo -->
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <h1 class="text-xl md:text-2xl font-bold gold-gradient">EGFI</h1>
+                    <p class="text-xs text-gray-400 hidden md:block">European Gulf Finance & Investment</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center">
+                    <i class="fas fa-chart-line text-2xl text-blue-950"></i>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <button id="mobileMenuBtn" class="lg:hidden p-2">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav -->
+        <div id="mobileMenu" class="hidden lg:hidden pb-4">
+            <nav class="flex flex-col gap-2">
+                <a href="#" class="py-2 px-4 rounded-lg bg-yellow-600/20 text-yellow-400">الرئيسية</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الأسواق</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">المحفظة</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الأكاديمية</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الاستثمارات</a>
+                <a href="#" class="py-2 px-4 rounded-lg hover:bg-white/5">الدعم الفني</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- Ticker Bar -->
+<div class="glass overflow-hidden border-y border-opacity-10">
+    <div class="ticker-scroll flex items-center gap-12 py-3 px-4 whitespace-nowrap">
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">S&P 500</span>
+            <span class="text-gray-400">4,783.45</span>
+            <span class="text-green-500 text-sm">+1.23%</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">Nasdaq</span>
+            <span class="text-gray-400">16,906.80</span>
+            <span class="text-green-500 text-sm">+1.85%</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">DAX</span>
+            <span class="text-gray-400">16,775.20</span>
+            <span class="text-red-500 text-sm">-0.45%</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">Nikkei</span>
+            <span class="text-gray-400">33,450.60</span>
+            <span class="text-green-500 text-sm">+0.92%</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">FTSE 100</span>
+            <span class="text-gray-400">7,674.90</span>
+            <span class="text-red-500 text-sm">-0.22%</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">CAC 40</span>
+            <span class="text-gray-400">7,425.30</span>
+            <span class="text-green-500 text-sm">+0.67%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<section class="container mx-auto px-4 py-6 md:py-8">
+    <div class="text-center mb-6">
+        <h2 class="text-2xl md:text-4xl font-bold mb-2">إدارة أصولك الرقمية بكل أمان واحترافية</h2>
+        <p class="text-gray-400 text-sm md:text-base">منصة استثمارية متطورة تجمع بين التكنولوجيا والخبرة المالية</p>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="glass-gold rounded-2xl p-6 md:p-8 mb-6 hover-scale">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div class="md:col-span-2">
+                <p class="text-gray-300 text-sm mb-2">إجمالي الرصيد</p>
+                <div class="flex items-baseline gap-4 flex-wrap">
+                    <h3 class="text-4xl md:text-5xl font-bold gold-gradient">$1,100,000.00</h3>
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 bg-green-500/20 text-green-400 px-3 py-1 rounded-full">
+                            <i class="fas fa-arrow-up text-xs"></i>
+                            <span class="font-semibold">+2.45%</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-xs mt-3">
+                    <i class="fas fa-clock ml-1"></i>
+                    آخر تحديث: منذ 2 دقيقة
+                </p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-2 gap-3">
+                <button class="btn-gold py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>إيداع</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>سحب</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>تحويل</span>
+                </button>
+                <button class="btn-glass py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-history"></i>
+                    <span>السجل</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Body - 3 Column Grid -->
+<section class="container mx-auto px-4 pb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Right Column 25% -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Free Recommendation Card -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">التوصية المجانية</h4>
+                    <span class="text-xs bg-yellow-600/20 text-yellow-400 px-3 py-1 rounded-full">يومياً</span>
+                </div>
+                <div class="glass-gold rounded-xl p-4 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <p class="text-sm text-gray-300">BTC/USDT</p>
+                            <p class="font-bold text-xl">شراء قوي</p>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-gray-400">نسبة الثقة</p>
+                            <p class="font-bold text-2xl gold-gradient">98.7%</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <i class="fas fa-arrow-trend-up text-green-400"></i>
+                        <span>الهدف: $68,500</span>
+                    </div>
+                </div>
+                <button class="w-full btn-glass py-2 rounded-lg text-sm font-semibold">
+                    عرض التفاصيل <i class="fas fa-arrow-left text-xs mr-1"></i>
+                </button>
+            </div>
+
+            <!-- Yesterday Performance -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">أداء توصيات أمس</h4>
+                <div class="text-center">
+                    <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-chart-line text-3xl text-green-400"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-green-400 mb-1">+4.92%</p>
+                    <p class="text-sm text-gray-400">متوسط العائد المحقق</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/10 space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">التوصيات الناجحة</span>
+                        <span class="font-semibold">8/10</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">أعلى عائد</span>
+                        <span class="font-semibold text-green-400">+12.4%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breaking News -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-newspaper text-yellow-400"></i>
+                    <h4 class="font-bold text-lg">أخبار عاجلة</h4>
+                </div>
+                <div class="space-y-4">
+                    <div class="border-r-2 border-yellow-600 pr-3">
+                        <p class="text-sm font-semibold mb-1">البيتكوين يتجاوز 67,000 دولار</p>
+                        <p class="text-xs text-gray-400">منذ 15 دقيقة</p>
+                    </div>
+                    <div class="border-r-2 border-blue-500 pr-3">
+                        <p class="text-sm font-semibold mb-1">Fed يثبت أسعار الفائدة</p>
+                        <p class="text-xs text-gray-400">منذ ساعة</p>
+                    </div>
+                    <div class="border-r-2 border-green-500 pr-3">
+                        <p class="text-sm font-semibold mb-1">تسارع نمو سوق العملات الرقمية</p>
+                        <p class="text-xs text-gray-400">منذ 3 ساعات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Column 50% -->
+        <div class="lg:col-span-6 space-y-6">
+            <!-- Client Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Client 2 -->
+                <div class="glass rounded-2xl p-5 hover-scale">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Client 2</h4>
+                        <span class="client-badge px-3 py-1 rounded-lg text-xs">نشط</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">الرصيد الحالي</p>
+                            <p class="text-2xl font-bold">$642,890.50</p>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-400">العائد الشهري</span>
+                            <span class="text-green-400 font-semibold">+8.34%</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-gradient-to-l from-yellow-600 to-yellow-400 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client 1 -->
+                <div class="glass rounded-2xl p-5 hover-scale">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Client 1</h4>
+                        <span class="client-badge px-3 py-1 rounded-lg text-xs">نشط</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">الرصيد الحالي</p>
+                            <p class="text-2xl font-bold">$457,109.50</p>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-400">العائد الشهري</span>
+                            <span class="text-green-400 font-semibold">+6.12%</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-gradient-to-l from-yellow-600 to-yellow-400 h-2 rounded-full" style="width: 62%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Chart -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">أداء المحفظة - آخر 30 يوم</h4>
+                    <div class="flex gap-2">
+                        <button class="text-xs px-3 py-1 rounded-lg bg-yellow-600/20 text-yellow-400">30ي</button>
+                        <button class="text-xs px-3 py-1 rounded-lg hover:bg-white/5">90ي</button>
+                        <button class="text-xs px-3 py-1 rounded-lg hover:bg-white/5">سنة</button>
+                    </div>
+                </div>
+                <div class="h-64">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Last Transactions -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-lg">آخر المعاملات</h4>
+                    <button class="text-sm text-yellow-400 hover:text-yellow-300">عرض الكل</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-gray-400 border-b border-white/10">
+                                <th class="text-right py-3 font-medium">النوع</th>
+                                <th class="text-right py-3 font-medium">الأصل</th>
+                                <th class="text-right py-3 font-medium">المبلغ</th>
+                                <th class="text-right py-3 font-medium">الحالة</th>
+                                <th class="text-right py-3 font-medium">التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                            <i class="fas fa-arrow-down text-green-400 text-xs"></i>
+                                        </div>
+                                        <span>شراء</span>
+                                    </div>
+                                </td>
+                                <td>BTC</td>
+                                <td class="font-semibold">$25,400.00</td>
+                                <td><span class="text-green-400 bg-green-500/20 px-2 py-1 rounded text-xs">مكتمل</span></td>
+                                <td class="text-gray-400">اليوم 14:23</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center">
+                                            <i class="fas fa-arrow-up text-red-400 text-xs"></i>
+                                        </div>
+                                        <span>بيع</span>
+                                    </div>
+                                </td>
+                                <td>ETH</td>
+                                <td class="font-semibold">$12,850.00</td>
+                                <td><span class="text-green-400 bg-green-500/20 px-2 py-1 rounded text-xs">مكتمل</span></td>
+                                <td class="text-gray-400">أمس 09:15</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                            <i class="fas fa-exchange-alt text-blue-400 text-xs"></i>
+                                        </div>
+                                        <span>تحويل</span>
+                                    </div>
+                                </td>
+                                <td>USDT</td>
+                                <td class="font-semibold">$5,000.00</td>
+                                <td><span class="text-yellow-400 bg-yellow-500/20 px-2 py-1 rounded text-xs">قيد المعالجة</span></td>
+                                <td class="text-gray-400">أمس 16:40</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Column 25% -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Digital Assets Chart -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">الأصول الرقمية</h4>
+                <div class="h-48 mb-4">
+                    <canvas id="assetsChart"></canvas>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                            <span class="text-sm">BTC</span>
+                        </div>
+                        <span class="font-semibold">40%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                            <span class="text-sm">ETH</span>
+                        </div>
+                        <span class="font-semibold">30%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-sm">USDT</span>
+                        </div>
+                        <span class="font-semibold">20%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <span class="text-sm">BNB</span>
+                        </div>
+                        <span class="font-semibold">10%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Markets -->
+            <div class="glass rounded-2xl p-5 hover-scale">
+                <h4 class="font-bold text-lg mb-4">أهم الأسواق العالمية</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇺🇸</span>
+                            <div>
+                                <p class="font-semibold text-sm">وول ستريت</p>
+                                <p class="text-xs text-green-400">+1.23%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇬🇧</span>
+                            <div>
+                                <p class="font-semibold text-sm">لندن</p>
+                                <p class="text-xs text-red-400">-0.22%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇩🇪</span>
+                            <div>
+                                <p class="font-semibold text-sm">فرانكفورت</p>
+                                <p class="text-xs text-red-400">-0.45%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇯🇵</span>
+                            <div>
+                                <p class="font-semibold text-sm">طوكيو</p>
+                                <p class="text-xs text-green-400">+0.92%</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-left text-xs text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Invest Banner -->
+            <div class="glass-gold rounded-2xl p-6 hover-scale cursor-pointer">
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center">
+                        <i class="fas fa-rocket text-3xl text-blue-950"></i>
+                    </div>
+                    <h4 class="font-bold text-xl mb-2 gold-gradient">استثمر بذكاء مع EGFI</h4>
+                    <p class="text-sm text-gray-300 mb-4">احصل على توصيات مدعومة بالذكاء الاصطناعي وأرباح ثابتة</p>
+                    <button class="btn-gold w-full py-3 rounded-xl font-semibold">
+                        ابدأ الآن
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="glass border-t border-opacity-10 mt-12">
+    <div class="container mx-auto px-4 py-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-sm text-gray-400">© 2024 EGFI - European Gulf Finance & Investment. جميع الحقوق محفوظة</p>
+            <div class="flex gap-4">
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile Menu Toggle
+    document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    // Chart.js Global Config
+    Chart.defaults.color = '#8892B0';
+    Chart.defaults.borderColor = 'rgba(212, 175, 55, 0.1)';
+    Chart.defaults.font.family = 'Tajawal';
+
+    // Portfolio Line Chart
+    const portfolioCtx = document.getElementById('portfolioChart').getContext('2d');
+    const portfolioChart = new Chart(portfolioCtx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 30}, (_, i) => `${i + 1}`),
+            datasets: [{
+                label: 'قيمة المحفظة',
+                data: [950000, 965000, 980000, 975000, 990000, 1010000, 1005000, 1020000, 1035000, 1028000, 1040000, 1055000, 1048000, 1065000, 1072000, 1060000, 1075000, 1085000, 1078000, 1090000, 1100000, 1095000, 1105000, 1115000, 1108000, 1112000, 1100000, 1095000, 1100000, 1100000],
+                borderColor: '#D4AF37',
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: '#D4AF37',
+                pointHoverBorderColor: '#fff',
+                pointHoverBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 34, 64, 0.95)',
+                    titleColor: '#D4AF37',
+                    bodyColor: '#E6F1FF',
+                    borderColor: 'rgba(212, 175, 55, 0.3)',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.parsed.y.toLocaleString('en-US');
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        maxTicksLimit: 8
+                    }
+                },
+                y: {
+                    grid: {
+                        color: 'rgba(212, 175, 55, 0.1)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + (value / 1000) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Digital Assets Donut Chart
+    const assetsCtx = document.getElementById('assetsChart').getContext('2d');
+    const assetsChart = new Chart(assetsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['BTC', 'ETH', 'USDT', 'BNB'],
+            datasets: [{
+                data: [40, 30, 20, 10],
+                backgroundColor: [
+                    '#F7931A',
+                    '#627EEA',
+                    '#26A17B',
+                    '#F3BA2F'
+                ],
+                borderColor: '#0A192F',
+                borderWidth: 3,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 34, 64, 0.95)',
+                    titleColor: '#D4AF37',
+                    bodyColor: '#E6F1FF',
+                    borderColor: 'rgba(212, 175, 55, 0.3)',
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    // Add hover effects to tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab-active'));
+            this.classList.add('tab-active');
+        });
+    });
+
+    // Simulate real-time price updates
+    setInterval(() => {
+        const changeElements = document.querySelectorAll('.ticker-scroll .text-green-500, .ticker-scroll .text-red-500');
+        const randomIndex = Math.floor(Math.random() * changeElements.length);
+        const el = changeElements[randomIndex];
+        const isPositive = Math.random() > 0.5;
+        const value = (Math.random() * 2).toFixed(2);
+        el.textContent = (isPositive ? '+' : '-') + value + '%';
+        el.className = isPositive ? 'text-green-500 text-sm' : 'text-red-500 text-sm';
+    }, 5000);
+</script>
+
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
